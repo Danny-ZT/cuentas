@@ -1,0 +1,30 @@
+name: CI
+
+# Revisa cada pull request y cada cambio en main.
+# El job se llama "ci": es el check que exige la regla de la rama main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
+      # Cambiar a "npm ci" cuando package-lock.json esté en el repositorio.
+      - run: npm install --no-audit --no-fund
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Pruebas
+        run: npm test
+      - name: Compilar
+        run: npm run build
